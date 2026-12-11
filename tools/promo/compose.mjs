@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
-import { SHOTS, VARIANTS, DEFAULT_VARIANTS, STORES, BRAND } from "./shots.mjs";
+import { SHOTS, VARIANTS, DEFAULT_VARIANTS, STORES, BRAND, popupSize } from "./shots.mjs";
 import { env, wanted } from "./lib.mjs";
 
 const E = env();
@@ -37,18 +37,21 @@ try {
   for (const variant of variants) {
     const raw = path.join(E.work, "raw", variant);
     const scheme = VARIANTS[variant]?.colorScheme || "dark";
+    const { w: pw, h: ph } = popupSize(variant);
+    const aspect = pw / ph;
     const shots = SHOTS.filter((s) => wanted(E.only, s.name));
     for (const shot of shots) {
       const src = path.join(raw, `${shot.name}.png`);
       if (!fs.existsSync(src)) throw new Error(`no capture ${src} (run capture.mjs)`);
-      // the clean screenshot: the popup itself at 1280x800, full bleed (stores that add their own text)
-      fs.mkdirSync(path.join(E.out, "clean", variant), { recursive: true });
-      fs.copyFileSync(path.join(raw, `${shot.name}@1280.png`), path.join(E.out, "clean", variant, `${shot.name}.png`));
+      // the clean screenshot: the popup large on the plain background, no caption (press, website)
+      await render(path.join(E.out, "clean", variant, `${shot.name}.png`), {
+        layout: "clean", w: 1280, h: 800, scheme, aspect, shot: pathToFileURL(src).href,
+      });
       for (const [store, S] of Object.entries(STORES)) {
         if (SHOTS.indexOf(shot) >= S.screenshots.max) continue;
         const { w, h } = S.screenshots;
         const file = path.join(E.out, store, variant, "screenshots", `${shot.name}.png`);
-        await render(file, { layout: "shot", w, h, scheme, title: shot.title, sub: shot.sub, shot: pathToFileURL(src).href });
+        await render(file, { layout: "shot", w, h, scheme, aspect, title: shot.title, sub: shot.sub, shot: pathToFileURL(src).href });
       }
       console.log(`compose: ${variant}/${shot.name}`);
     }
@@ -58,7 +61,7 @@ try {
     for (const [store, S] of Object.entries(STORES)) {
       for (const a of S.art) {
         await render(path.join(E.out, store, variant, a.file), {
-          layout: a.layout, w: a.w, h: a.h, scheme, shot: hero, logo: LOGO,
+          layout: a.layout, w: a.w, h: a.h, scheme, aspect, shot: hero, logo: LOGO,
           name: BRAND.name, tagline: BRAND.tagline, points: BRAND.points,
         });
         console.log(`compose: ${store}/${variant}/${a.file}`);

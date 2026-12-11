@@ -1,14 +1,14 @@
 // Capture the real popup (the built dist/) in headless Chromium, one shot at a time.
 //   node tools/promo/capture.mjs        (make.sh runs it; env: DIST, WORK, ONLY, VARIANTS)
-// Writes $WORK/raw/<variant>/NN-name.png (2x, 1600x1000: the source of the composed frames)
-// and $WORK/raw/<variant>/NN-name@1280.png (1.6x, exactly 1280x800: the clean screenshots).
+// Writes $WORK/raw/<variant>/NN-name.png: the popup at its own size for that variant
+// (shots.mjs popupSize), at 2x. compose.mjs lays these into every output.
 //
 // The popup runs as a normal page with browser.storage shimmed in (see SHIM): the extension's
 // own code, styles and fonts, but no extension install, so it runs the same headless every time.
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { NOTES, SHOTS, VARIANTS, DEFAULT_VARIANTS, POPUP } from "./shots.mjs";
+import { NOTES, SHOTS, VARIANTS, DEFAULT_VARIANTS, popupSize } from "./shots.mjs";
 import { ORIGIN, serveDist, env, wanted } from "./lib.mjs";
 
 const E = env();
@@ -66,7 +66,8 @@ const STEPS = {
         background:hsl(var(--primary)); box-shadow:0 8px 22px rgba(0,0,0,0.45);`;
       document.body.appendChild(ghost);
     }, [a, b]);
-    await page.mouse.move(POPUP.w - 10, POPUP.h - 10); // no hover highlight on the sidebar
+    const vp = page.viewportSize();
+    await page.mouse.move(vp.width - 10, vp.height - 10); // no hover highlight on the sidebar
   },
   // The in-place rename field, typed into but not confirmed.
   async rename(page, { note, value }) {
@@ -81,7 +82,7 @@ async function shoot(browser, variantName, shot, scale, file) {
   if (!v) throw new Error(`unknown variant ${variantName} (shots.mjs VARIANTS)`);
   const notes = shot.notes ? shot.notes.map((id) => NOTES.find((n) => n.id === id)) : NOTES;
   const context = await browser.newContext({
-    viewport: { width: POPUP.w, height: POPUP.h },
+    viewport: { width: popupSize(variantName).w, height: popupSize(variantName).h },
     deviceScaleFactor: scale,
     colorScheme: v.colorScheme || "dark",
     reducedMotion: "reduce",
@@ -118,7 +119,6 @@ try {
     for (const shot of SHOTS) {
       if (!wanted(E.only, shot.name)) continue;
       await shoot(browser, variant, shot, 2, path.join(dir, `${shot.name}.png`));
-      await shoot(browser, variant, shot, 1.6, path.join(dir, `${shot.name}@1280.png`));
       console.log(`capture: ${variant}/${shot.name}`);
     }
   }

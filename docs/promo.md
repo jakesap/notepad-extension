@@ -10,7 +10,7 @@ tools/promo/make.sh shots            # build and capture only ($WORK/raw/)
 tools/promo/make.sh store            # compose the store images from the captures
 tools/promo/make.sh check            # sizes, counts and caption rules only
 ONLY=03 NO_BUILD=1 tools/promo/make.sh   # one shot while staging it (skips the art and the check)
-VARIANTS=dark,light tools/promo/make.sh  # every shot once per variant (default: dark)
+VARIANTS=dark tools/promo/make.sh        # only some variants (default: dark,light,compact)
 REF=v2.2.0 tools/promo/make.sh       # capture another commit (git archive, built in $WORK/src)
 ```
 
@@ -31,7 +31,7 @@ Scratch files go to `$WORK` (default `$TMPDIR/notepad-promo`).
 | `firefox/icon-64.png`, `icon-32.png` | 64×64, 32×32 | AMO listing icon (it otherwise takes the manifest's) |
 | `clean/<variant>/NN-name.png` | 1280×800 | the bare popup, no caption: for a listing that adds its own text, press, a website |
 
-`<variant>` is `dark` unless `VARIANTS` says otherwise. Store requirements, as checked in December 2026:
+`<variant>` is `dark`, `light` or `compact` (pick one set per store, or mix). Store requirements, as checked in December 2026:
 
 - **Chrome Web Store** ([images](https://developer.chrome.com/docs/webstore/images)): 1 to 5
   screenshots at 1280×800 or 640×400 (it shows them at 640×400, so 1280×800 stays sharp), square
@@ -40,8 +40,9 @@ Scratch files go to `$WORK` (default `$TMPDIR/notepad-promo`).
   screenshots are shown at up to 1280×800, so capture at 1280×800 (other sizes at 1.6:1); icons
   32×32 and 64×64. AMO has no promo tiles.
 
-The popup itself is 800×500 (`#popup` in `index.html`), the same 1.6:1 as the store screenshots,
-so a clean screenshot is the popup drawn at 1.6×, pixel for pixel, with no scaling.
+The popup is 800×528 by default and 620×420 in compact (`--popup-width/height` in
+`src/index.css`), neither exactly 1.6:1, so every output (the clean one too) lays the 2× capture
+on the plain background at its own proportions, as large as fits.
 
 ## How it works
 
@@ -53,10 +54,10 @@ so a clean screenshot is the popup drawn at 1.6×, pixel for pixel, with no scal
   an init script seeds `localStorage` (the theme, any variant keys) and defines a
   memory-backed `browser.storage.local` holding the demo notes. `webextension-polyfill` accepts
   it because it sees `chrome.runtime.id` and a plain `browser` object. Each shot then runs its
-  steps (click, double-click, drag, rename) and is captured twice: at 2× (1600×1000, the source of
-  the composed frames) and at 1.6× (exactly 1280×800, the clean screenshot).
+  steps (click, double-click, drag, rename) and is captured once at 2×, the viewport set to that
+  variant's popup size.
 - **`compose.mjs`** renders `template.html` at each output's exact size with the capture laid in,
-  and screenshots it. Layouts: `shot` (caption over the popup), `tile`, `marquee` and `icon`. The
+  and screenshots it. Layouts: `shot` (caption over the popup), `clean`, `tile`, `marquee` and `icon`. The
   type is the system font (SF Pro on a Mac); nothing is fetched.
 - **`check.mjs`** fails when an expected image is missing, has the wrong size or an extra file is
   left over, a shot name isn't `NN-name`, or a caption breaks the copy rules below.
@@ -86,12 +87,11 @@ Everything is in `tools/promo/shots.mjs`:
 ## Variants: themes and density
 
 A variant is a set of `localStorage` keys (plus the page's `prefers-color-scheme`) seeded before
-the popup loads, listed in `VARIANTS` in `shots.mjs`: `dark` (`vite-ui-theme=dark`, the look the
-popup has today and the default), `light` (`vite-ui-theme=light`) and `compact`. When a light or
-compact mode lands, set its real key in its variant (the `compact` entry holds a placeholder key,
-`notepad-density`, until then) and run `VARIANTS=dark,light,compact npm run promo`: every shot is
-rendered once per variant into its own folder, and the composed frames follow the variant's colour
-scheme. A shot that should only ever show one look can set its own `storage` keys instead.
+the popup loads, plus the popup size it gives, listed in `VARIANTS` in `shots.mjs`: `dark`
+(`vite-ui-theme=dark`), `light` (`vite-ui-theme=light`) and `compact` (light theme with
+`notepad-density=compact`, 620×420). Every shot is rendered once per variant into its own folder,
+and the composed frames follow the variant's colour scheme. If a size in `src/index.css` changes,
+change the variant's `popup` (or `POPUP`) to match. A shot that should only ever show one look can set its own `storage` keys instead.
 
 ## Rules for the copy
 

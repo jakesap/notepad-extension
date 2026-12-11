@@ -99,17 +99,21 @@ export const NOTES = [
 
 // --- variants ------------------------------------------------------------------------------
 // A variant is a set of localStorage keys (and the page's prefers-color-scheme) seeded before
-// the popup loads. `make.sh` renders every shot once per variant in VARIANTS (default "dark",
-// the only look the popup has today) into build/promo/<store>/<variant>/. To add one, list it
-// here and run VARIANTS=dark,light tools/promo/make.sh.
+// the popup loads, plus the popup size that setting gives (src/index.css --popup-width/height).
+// `make.sh` renders every shot once per variant in DEFAULT_VARIANTS (or VARIANTS=a,b) into
+// build/promo/<store>/<variant>/. To add one, list it here.
 export const VARIANTS = {
   // src/main.tsx: ThemeProvider storageKey "vite-ui-theme" (dark | light | system)
+// src/components/density-provider.tsx: "notepad-density" (compact | default | large)
   dark: { colorScheme: "dark", localStorage: { "vite-ui-theme": "dark" } },
   light: { colorScheme: "light", localStorage: { "vite-ui-theme": "light" } },
-  // Compact mode is being added on another branch: set its real key here when it lands.
-  compact: { colorScheme: "dark", localStorage: { "vite-ui-theme": "dark", "notepad-density": "compact" } },
+  compact: {
+    colorScheme: "light",
+    localStorage: { "vite-ui-theme": "light", "notepad-density": "compact" },
+    popup: { w: 620, h: 420 },
+  },
 };
-export const DEFAULT_VARIANTS = ["dark"];
+export const DEFAULT_VARIANTS = ["dark", "light", "compact"];
 
 // For the composed frames (store art); their background follows the variant's colour scheme.
 export const BRAND = {
@@ -189,6 +193,7 @@ export const STORES = {
   },
 };
 
-// The popup's own size (index.html #popup): 800x500, the same 1.6:1 as the store screenshots,
-// so a clean screenshot is the popup itself, drawn at 1.6x.
-export const POPUP = { w: 800, h: 500 };
+// The popup's default size (src/index.css :root --popup-width/height). A variant with another
+// size setting gives its own `popup`.
+export const POPUP = { w: 800, h: 528 };
+export const popupSize = (variant) => VARIANTS[variant]?.popup || POPUP;
