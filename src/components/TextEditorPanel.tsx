@@ -239,7 +239,7 @@ export default function TextEditorPanel({
                 <div role="status" title="Saving...">
                   <svg
                     aria-hidden="true"
-                    className="w-4 h-4 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+                    className="w-4 h-4 text-muted-foreground/30 animate-spin fill-link"
                     viewBox="0 0 100 101"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -272,7 +272,7 @@ export default function TextEditorPanel({
             }}
           >
             <div className="flex space-x-2">
-              <a href={url} target="_blank" className="text-blue-600 underline">
+              <a href={url} target="_blank" className="text-link underline">
                 Open
               </a>
               <button type="button" onClick={removeLink}>

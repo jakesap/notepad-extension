@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
 import { Note } from "@/interfaces";
 import { Check, Plus, TextCursorInput, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { SettingsMenu } from "./SettingsMenu";
 interface SidebarProps {
   notes: Note[] | null;
   setNotes: React.Dispatch<React.SetStateAction<Note[] | null>>;
@@ -160,6 +161,9 @@ export function SidebarComponent({ notes, setNotes, selectedNote, setSelectedNot
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <SettingsMenu />
+      </SidebarFooter>
       <SidebarRail />
       <Dialog
         open={deleteTarget !== null}
