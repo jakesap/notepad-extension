@@ -26,3 +26,8 @@ dist-ssr
 archives
 # Store screenshots and promo art (tools/promo/make.sh)
 build/
+
+# Store submission credentials
+.env
+.env.*
+.claude/worktrees/
