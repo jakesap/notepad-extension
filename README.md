@@ -34,3 +34,10 @@ builds and launches a separate Chromium with the extension already loaded, so th
     npm run promo
 
 makes the Chrome Web Store and Firefox Add-ons screenshots and promo tiles in build/promo (see [docs/promo.md](docs/promo.md)).
+
+# Submitting to Firefox Add-ons
+
+    npm run submit:firefox -- --dry-run
+    npm run submit:firefox
+
+checks the AMO credentials in `.env` (`FIREFOX_ISSUER`, `FIREFOX_API_KEY`) and that the `manifest.json` version is new, builds, lints, packages the extension and source zips into build/firefox-submit, then (without `--dry-run`) uploads a listed version for Mozilla's review. Bump `version` in `manifest.json` first. Claude Code has a matching `firefox-submit` skill in .claude/skills.

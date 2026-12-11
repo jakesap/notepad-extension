@@ -11,7 +11,8 @@
     "chrome": "tools/chrome.sh chrome",
     "chrome:test": "tools/chrome.sh test",
     "firefox": "tools/firefox.sh firefox",
-    "firefox:test": "tools/firefox.sh test"
+    "firefox:test": "tools/firefox.sh test",
+    "submit:firefox": "tools/firefox-submit.sh"
   },
   "dependencies": {
     "@headlessui/react": "^1.7.14",
