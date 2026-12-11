@@ -1,18 +1,33 @@
 # Test locally
 
-Must have Node.js and npm installed on your machine.
-
-In the root of the project run
+Must have Node.js and npm installed on your machine. In the root of the project run
 
     npm install
 
-    npm run build
+# Firefox
 
-Enter the address [about:debugging#/runtime/this-firefox](about:debugging#/runtime/this-firefox) in Firefox.
+    npm run firefox
 
-Click Load Temporary Add-on, and select the manifest.json file located in the dist folder in your root directory.
+builds and opens `about:debugging` in Firefox with the path to `dist/manifest.json` on the clipboard.
+Click Load Temporary Add-on, then Cmd+Shift+G and paste. Release Firefox only keeps signed add-ons, so
+it is removed when Firefox quits; after a rebuild, click its Reload button.
 
-The extension should now be loaded.
+    npm run firefox:test
+
+builds and launches a separate Firefox (via web-ext) with the extension already loaded. It reloads the
+extension whenever `dist` changes, so running `npm run build` in another terminal is picked up. Ctrl+C quits.
+
+# Chrome
+
+    npm run chrome
+
+builds and opens `chrome://extensions` with the `dist` path on the clipboard. The first time, turn on
+Developer mode, click Load unpacked, then Cmd+Shift+G and paste. After that, rerun it and click the
+extension's reload arrow.
+
+    npm run chrome:test
+
+builds and launches a separate Chromium with the extension already loaded, so there is nothing to click.
 
 # Store screenshots
 
