@@ -31,3 +31,5 @@ build/
 .env
 .env.*
 .claude/worktrees/
+
+chrome-service-account.json

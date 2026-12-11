@@ -41,3 +41,11 @@ makes the Chrome Web Store and Firefox Add-ons screenshots and promo tiles in bu
     npm run submit:firefox
 
 checks the AMO credentials in `.env` (`FIREFOX_ISSUER`, `FIREFOX_API_KEY`) and that the `manifest.json` version is new, builds, lints, packages the extension and source zips into build/firefox-submit, then (without `--dry-run`) uploads a listed version for Mozilla's review. Bump `version` in `manifest.json` first. Claude Code has a matching `firefox-submit` skill in .claude/skills.
+
+# Submitting to the Chrome Web Store
+
+    npm run submit:chrome -- --dry-run
+    npm run submit:chrome
+    npm run submit:chrome -- --status
+
+uses the Chrome Web Store API with a service account (`CHROME_PUBLISHER_ID`, `CHROME_EXTENSION_ID` and `CHROME_SERVICE_ACCOUNT_KEY`, the path to its JSON key, in `.env`). It checks that the `manifest.json` version is newer than the store's, builds, zips `dist/` into build/chrome-submit, then (without `--dry-run`) uploads it and submits it for review. `--status` shows what is published and what is in review. Claude Code has a matching `chrome-submit` skill in .claude/skills.
