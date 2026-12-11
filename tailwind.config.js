@@ -21,6 +21,7 @@ module.exports = {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
+  			link: 'hsl(var(--link))',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			primary: {
@@ -91,5 +92,12 @@ module.exports = {
   		}
   	}
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // `compact:` / `large:` variants, driven by data-density on <html>.
+    function ({ addVariant }) {
+      addVariant("compact", ':root[data-density="compact"] &');
+      addVariant("large", ':root[data-density="large"] &');
+    },
+  ],
 }

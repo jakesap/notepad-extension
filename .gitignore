@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 
 archives
+# Store screenshots and promo art (tools/promo/make.sh)
+build/

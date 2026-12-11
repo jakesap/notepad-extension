@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- The store frames, rendered by compose.mjs: it opens this page at the output's size, calls
+     render({...}) and screenshots it. Layouts: shot (captioned screenshot), tile (small promo),
+     marquee, icon. Nothing is fetched: system fonts, local images only. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    --ink: #eef4f3; --soft: #9fd6cc; --muted: #a9adc0;
+    --bg1: #30364d; --bg2: #191b27; --glow: rgba(143, 211, 199, 0.16);
+    --edge: rgba(255, 255, 255, 0.09); --chip: rgba(255, 255, 255, 0.07);
+    color: var(--ink);
+  }
+  body.light {
+    --ink: #1d2233; --soft: #34606a; --muted: #5a6075;
+    --bg1: #f4f6fa; --bg2: #dde2ec; --glow: rgba(52, 96, 106, 0.12);
+    --edge: rgba(20, 30, 60, 0.12); --chip: rgba(20, 30, 60, 0.06);
+  }
+  body.transparent { background: transparent !important; }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 0%, var(--glow), transparent 70%),
+      linear-gradient(170deg, var(--bg1), var(--bg2));
+  }
+  .popup {
+    position: absolute; display: block; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--edge), 0 30px 70px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+  .popup img { display: block; width: 100%; height: 100%; }
+  h1 { font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  p.sub { color: var(--soft); font-weight: 500; line-height: 1.3; }
+
+  /* shot: caption on top, the popup large under it */
+  .shot .caption { position: absolute; left: 0; right: 0; text-align: center; }
+  /* tile / marquee: logo, name, tagline */
+  .brand { position: absolute; display: flex; flex-direction: column; }
+  .brand .logo { display: block; }
+  .brand .name { font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+  .brand .tag { color: var(--soft); font-weight: 500; line-height: 1.3; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { background: var(--chip); border: 1px solid var(--edge); border-radius: 999px; color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// d: { layout, w, h, scheme, title, sub, shot, logo, name, tagline, points, art }
+window.render = (d) => {
+  const root = document.getElementById("root");
+  document.body.className = `${d.scheme || "dark"} ${d.layout}`;
+  const el = (tag, cls, css, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (css) e.style.cssText = css;
+    if (html != null) e.textContent = html;
+    return e;
+  };
+  const img = (src, cls, css) => { const i = el("img", cls, css); i.src = src; return i; };
+  // The popup at its own aspect (d.aspect, popup w/h), as large as fits in the box
+  // (x, y, maxW, maxH), centred in it.
+  const popup = (x, y, maxW, maxH) => {
+    const a = d.aspect || 1.6;
+    const w = Math.min(maxW, maxH * a), h = w / a;
+    const box = el("div", "popup", `left:${x + (maxW - w) / 2}px; top:${y + (maxH - h) / 2}px; width:${w}px; height:${h}px;`);
+    box.appendChild(img(d.shot));
+    return box;
+  };
+  const u = d.w / 1280; // the shot layout is designed at 1280x800 and scaled
+
+  if (d.layout === "icon") {
+    document.body.classList.add("transparent");
+    const pad = (d.w - d.art) / 2;
+    root.appendChild(img(d.logo, "", `position:absolute; left:${pad}px; top:${pad}px; width:${d.art}px; height:${d.art}px;`));
+    return;
+  }
+  root.appendChild(el("div", "bg"));
+
+  if (d.layout === "shot") {
+    const cap = el("div", "caption", `top:${44 * u}px;`);
+    cap.appendChild(el("h1", "", `font-size:${54 * u}px;`, d.title));
+    cap.appendChild(el("p", "sub", `font-size:${26 * u}px; margin-top:${12 * u}px;`, d.sub));
+    root.appendChild(cap);
+    const pw = 944 * u, top = 186 * u;
+    root.appendChild(popup((d.w - pw) / 2, top, pw, d.h - top - 24 * u));
+  }
+
+  if (d.layout === "clean") {
+    root.appendChild(popup(48 * u, 40 * u, d.w - 96 * u, d.h - 80 * u));
+  }
+
+  if (d.layout === "tile") {
+    const b = el("div", "brand", `left:28px; right:28px; top:0; bottom:0; justify-content:center; align-items:center; text-align:center;`);
+    b.appendChild(img(d.logo, "logo", `width:96px; height:96px; margin-bottom:16px;`));
+    b.appendChild(el("div", "name", `font-size:36px;`, d.name));
+    b.appendChild(el("div", "tag", `font-size:18px; margin-top:8px;`, d.tagline));
+    root.appendChild(b);
+  }
+
+  if (d.layout === "marquee") {
+    const b = el("div", "brand", `left:80px; width:540px; top:0; bottom:0; justify-content:center;`);
+    b.appendChild(img(d.logo, "logo", `width:88px; height:88px; margin-bottom:28px;`));
+    b.appendChild(el("div", "name", `font-size:56px;`, d.name));
+    b.appendChild(el("div", "tag", `font-size:26px; margin-top:14px;`, d.tagline));
+    const chips = el("div", "chips", `margin-top:30px;`);
+    for (const p of d.points || []) chips.appendChild(el("span", "chip", `font-size:18px; padding:8px 16px;`, p));
+    b.appendChild(chips);
+    root.appendChild(b);
+    root.appendChild(popup(660, 50, 700, 460));
+  }
+};
+</script>
+</body>
+</html>

@@ -3,38 +3,42 @@
 @tailwind utilities;
 
 @layer base {
+  /* Light palette: white editor, near-white sidebar. */
   :root {
-    --background: 233 18% 19%;
-    --foreground: 173 24% 93%;
-    --muted: 233 12% 23%;
-    --muted-foreground: 233 12% 73%;
-    --popover: 233 18% 16%;
-    --popover-foreground: 0 0% 100%;
-    --card: 233 18% 17%;
-    --card-foreground: 173 24% 98%;
-    --border: 233 8% 24%;
-    --input: 233 8% 27%;
-    --primary: 233 18% 34%;
-    --primary-foreground: 44 100% 11%;
-    --secondary: 44 30% 25%;
-    --secondary-foreground: 44 30% 85%;
-    --accent: 233 18% 34%;
-    --accent-foreground: 173 24% 93%;
-    --destructive: 10 90% 57%;
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 233 18% 15%;
+    --muted: 233 15% 95%;
+    --muted-foreground: 233 8% 42%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 233 18% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 233 18% 15%;
+    --border: 233 12% 88%;
+    --input: 233 12% 84%;
+    --primary: 233 18% 30%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 44 40% 92%;
+    --secondary-foreground: 44 40% 20%;
+    --accent: 233 15% 92%;
+    --accent-foreground: 233 18% 15%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --ring: 233 18% 34%;
+    --ring: 233 18% 40%;
     --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
+    --link: 221 83% 53%;
+    --sidebar-background: 233 15% 97.5%;
+    --sidebar-foreground: 233 10% 28%;
+    --sidebar-primary: 233 18% 30%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
+    --sidebar-accent: 233 15% 92%;
+    --sidebar-accent-foreground: 233 18% 15%;
+    --sidebar-border: 233 12% 88%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
+    color-scheme: dark;
     --background: 233 18% 19%;
     --foreground: 173 24% 93%;
     --muted: 233 9.35% 35.17%;
@@ -54,13 +58,15 @@
     --destructive: 10 90% 57%;
     --destructive-foreground: 0 0% 100%;
     --ring: 173 24% 93%;
-    --sidebar-background: 240 5.9% 10%;
+    --link: 221 83% 53%;
+    /* Sidebar shares the editor background in dark mode (the original look). */
+    --sidebar-background: 233 18% 19%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 3.7% 15.9%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-border: 233 8% 24%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
@@ -74,13 +80,44 @@
   }
 }
 
+/*
+ * UI size / density (set by DensityProvider as data-density on <html>).
+ * Everything in the UI is sized in rem, so the root font-size scales text,
+ * paddings, icons, toolbar buttons and the sidebar width together; the popup
+ * itself is sized in px (browser popups max out at 800x600).
+ */
+:root {
+  font-size: 16px;
+  /* The editor used to overflow a 500px #popup by its toolbar, so the real
+     default popup was ~528px tall; keep that now that the layout fits. */
+  --popup-width: 800px;
+  --popup-height: 528px;
+}
+
+:root[data-density="compact"] {
+  font-size: 14px;
+  --popup-width: 620px;
+  --popup-height: 420px;
+}
+
+:root[data-density="large"] {
+  font-size: 17px;
+  --popup-width: 800px;
+  --popup-height: 600px;
+}
+
+#popup {
+  width: var(--popup-width);
+  height: var(--popup-height);
+}
+
 .ProseMirror-focused {
   outline: none;
 }
 
 .ProseMirror a {
   text-decoration: underline;
-  color: #2563EB;
+  color: hsl(var(--link));
 }
 
 .ProseMirror {

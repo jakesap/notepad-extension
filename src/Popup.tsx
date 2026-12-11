@@ -74,7 +74,7 @@ export default function Popup() {
           saving={saving}
         />
       ) : (
-        <div className="flex justify-center w-full text-muted items-center h-full text-sm">
+        <div className="flex justify-center w-full text-muted-foreground items-center h-full text-sm">
           Create a note to get started
         </div>
       )}

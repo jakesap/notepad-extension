@@ -111,9 +111,9 @@ export default function TextEditorPanel({
   }
   return (
     <div className="flex flex-col h-full w-full">
-      <div className="flex h-full w-full flex-col px-3 py-2">
-        <div className="space-y-2 h-full">
-          <div className="flex w-full space-x-2 items-center">
+      <div className="flex h-full w-full flex-col px-3 py-2 compact:px-2 compact:py-1.5">
+        <div className="flex flex-col gap-2 compact:gap-1.5 h-full min-h-0">
+          <div className="flex w-full space-x-2 compact:space-x-1 items-center">
             <SidebarTrigger
               title="Toggle sidebar"
               className="text-muted-foreground w-5 h-5"
@@ -239,7 +239,7 @@ export default function TextEditorPanel({
                 <div role="status" title="Saving...">
                   <svg
                     aria-hidden="true"
-                    className="w-4 h-4 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+                    className="w-4 h-4 text-muted-foreground/30 animate-spin fill-link"
                     viewBox="0 0 100 101"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -272,7 +272,7 @@ export default function TextEditorPanel({
             }}
           >
             <div className="flex space-x-2">
-              <a href={url} target="_blank" className="text-blue-600 underline">
+              <a href={url} target="_blank" className="text-link underline">
                 Open
               </a>
               <button type="button" onClick={removeLink}>
@@ -282,7 +282,7 @@ export default function TextEditorPanel({
           </BubbleMenu>
 
           <EditorContent
-            className="flex w-full h-full rounded-md overflow-auto border border-input bg-background px-3 py-2 text-sm ring-0 placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full flex-1 min-h-0 rounded-md overflow-auto border border-input bg-background px-3 py-2 compact:px-2 compact:py-1.5 text-sm ring-0 placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             editor={editor}
           />
         </div>
