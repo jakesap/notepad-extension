@@ -74,6 +74,37 @@
   }
 }
 
+/*
+ * UI size / density (set by DensityProvider as data-density on <html>).
+ * Everything in the UI is sized in rem, so the root font-size scales text,
+ * paddings, icons, toolbar buttons and the sidebar width together; the popup
+ * itself is sized in px (browser popups max out at 800x600).
+ */
+:root {
+  font-size: 16px;
+  /* The editor used to overflow a 500px #popup by its toolbar, so the real
+     default popup was ~528px tall; keep that now that the layout fits. */
+  --popup-width: 800px;
+  --popup-height: 528px;
+}
+
+:root[data-density="compact"] {
+  font-size: 14px;
+  --popup-width: 620px;
+  --popup-height: 420px;
+}
+
+:root[data-density="large"] {
+  font-size: 17px;
+  --popup-width: 800px;
+  --popup-height: 600px;
+}
+
+#popup {
+  width: var(--popup-width);
+  height: var(--popup-height);
+}
+
 .ProseMirror-focused {
   outline: none;
 }

@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarFooter, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "@/components/ui/sidebar";
+import { SettingsMenu } from "@/components/SettingsMenu";
 import { Note } from "@/interfaces";
 import { Check, Plus, TextCursorInput, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -69,7 +70,7 @@ export function SidebarComponent({ notes, setNotes, selectedNote, setSelectedNot
 
   return (
     <Sidebar>
-      <SidebarHeader>
+      <SidebarHeader className="compact:p-1.5">
         <button
           className="flex space-x-2 p-1 text-sm text-muted-foreground items-center"
           type="button"
@@ -89,7 +90,7 @@ export function SidebarComponent({ notes, setNotes, selectedNote, setSelectedNot
         </button>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup className="compact:p-1.5">
           <SidebarGroupLabel className="pr-2">Notes</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -139,7 +140,7 @@ export function SidebarComponent({ notes, setNotes, selectedNote, setSelectedNot
                     </div>
                   ) : (
                     <>
-                      <SidebarMenuButton isActive={note.id == selectedNote?.id} onClick={() => setSelectedNote(note)} className="cursor-grab">
+                      <SidebarMenuButton isActive={note.id == selectedNote?.id} onClick={() => setSelectedNote(note)} className="cursor-grab compact:h-7">
                         <span className="truncate text-sm" title={note.title}>
                           {note.title}
                         </span>
@@ -160,6 +161,9 @@ export function SidebarComponent({ notes, setNotes, selectedNote, setSelectedNot
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="compact:p-1.5">
+        <SettingsMenu />
+      </SidebarFooter>
       <SidebarRail />
       <Dialog
         open={deleteTarget !== null}
