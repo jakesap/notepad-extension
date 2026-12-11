@@ -111,9 +111,9 @@ export default function TextEditorPanel({
   }
   return (
     <div className="flex flex-col h-full w-full">
-      <div className="flex h-full w-full flex-col px-3 py-2">
-        <div className="space-y-2 h-full">
-          <div className="flex w-full space-x-2 items-center">
+      <div className="flex h-full w-full flex-col px-3 py-2 compact:px-2 compact:py-1.5">
+        <div className="flex flex-col gap-2 compact:gap-1.5 h-full min-h-0">
+          <div className="flex w-full space-x-2 compact:space-x-1 items-center">
             <SidebarTrigger
               title="Toggle sidebar"
               className="text-muted-foreground w-5 h-5"
@@ -282,7 +282,7 @@ export default function TextEditorPanel({
           </BubbleMenu>
 
           <EditorContent
-            className="flex w-full h-full rounded-md overflow-auto border border-input bg-background px-3 py-2 text-sm ring-0 placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full flex-1 min-h-0 rounded-md overflow-auto border border-input bg-background px-3 py-2 compact:px-2 compact:py-1.5 text-sm ring-0 placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             editor={editor}
           />
         </div>

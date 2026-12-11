@@ -92,5 +92,12 @@ module.exports = {
   		}
   	}
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // `compact:` / `large:` variants, driven by data-density on <html>.
+    function ({ addVariant }) {
+      addVariant("compact", ':root[data-density="compact"] &');
+      addVariant("large", ':root[data-density="large"] &');
+    },
+  ],
 }

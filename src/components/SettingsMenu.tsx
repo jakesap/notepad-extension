@@ -1,8 +1,9 @@
 import { Popover } from "@headlessui/react";
-import { Monitor, Moon, Settings, Sun } from "lucide-react";
+import { Maximize2, Minimize2, Monitor, Moon, Settings, Square, Sun } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Theme, useTheme } from "@/components/ui/theme-provider";
+import { DENSITIES, Density, useDensity } from "@/components/density-provider";
 
 /**
  * Gear button in the sidebar footer that opens a small settings panel.
@@ -21,8 +22,9 @@ export function SettingsMenu() {
         <Settings className="h-4 w-4" />
         <span>Settings</span>
       </Popover.Button>
-      <Popover.Panel className="absolute bottom-full left-0 z-50 mb-2 w-44 space-y-3 rounded-md border bg-popover p-2 text-popover-foreground shadow-md">
+      <Popover.Panel className="absolute bottom-full left-0 z-50 mb-2 w-52 space-y-3 rounded-md border bg-popover p-2 text-popover-foreground shadow-md">
         <ThemeSetting />
+        <DensitySetting />
         {/* Additional settings sections go here. */}
       </Popover.Panel>
     </Popover>
@@ -48,6 +50,35 @@ function ThemeSetting() {
         options={THEME_OPTIONS}
         value={theme}
         onChange={setTheme}
+      />
+    </SettingsSection>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Size (density)                                                      */
+/* ------------------------------------------------------------------ */
+
+const DENSITY_ICONS: Record<Density, SegmentOption<Density>["icon"]> = {
+  compact: Minimize2,
+  default: Square,
+  large: Maximize2,
+};
+
+const DENSITY_OPTIONS: SegmentOption<Density>[] = DENSITIES.map((d) => ({
+  ...d,
+  icon: DENSITY_ICONS[d.value],
+}));
+
+function DensitySetting() {
+  const { density, setDensity } = useDensity();
+  return (
+    <SettingsSection label="Size">
+      <SegmentedControl
+        ariaLabel="Size"
+        options={DENSITY_OPTIONS}
+        value={density}
+        onChange={setDensity}
       />
     </SettingsSection>
   );
